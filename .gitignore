@@ -1,0 +1,21 @@
+# Build directory
+build/
+cmake-build-*/
+
+# Compiled files
+*.o
+*.a
+*.so
+*.exe
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
