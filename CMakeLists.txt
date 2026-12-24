@@ -5,6 +5,8 @@ project(GNSS_Test_Bench
     LANGUAGES C CXX
 )
 
+include(CTest)
+
 # C language configuration
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -25,6 +27,10 @@ add_executable(gnss_test_bench
     src/cpp/test_runner.cpp
     tests/test_cases.cpp
 )
+
+if(BUILD_TESTING)
+    add_test(NAME gnss_test_bench COMMAND gnss_test_bench)
+endif()
 
 # Compiler warnings
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")

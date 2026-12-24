@@ -28,18 +28,20 @@ static const char* parser_status_to_string(NMEAParserStatus status)
     }
 }
 
-void run_tests()
+bool run_tests()
 {
     const auto test_cases = generate_test_sentences();
 
-    int accepted = 0;
-    int rejected = 0;
+    int passed = 0;
+    int failed = 0;
 
     std::cout << "\n=== GNSS TEST BENCH ===\n\n";
 
     for (const auto& test : test_cases)
     {
         GNSSData data{};
+        bool accepted = false;
+        std::string result_detail;
 
         std::cout << "[" << test.name << "] ";
 
@@ -48,31 +50,46 @@ void run_tests()
 
         if (status != NMEA_PARSE_OK)
         {
-            std::cout << "REJECTED - Parser: "
-                      << parser_status_to_string(status)
-                      << '\n';
-
-            rejected++;
-            continue;
+            result_detail = std::string("Parser: ") +
+                            parser_status_to_string(status);
         }
-
-        std::string error_message;
-
-        if (!validate_gnss_data(data, error_message))
+        else
         {
-            std::cout << "REJECTED - Validator: "
-                      << error_message << '\n';
+            std::string error_message;
 
-            rejected++;
-            continue;
+            if (!validate_gnss_data(data, error_message))
+                result_detail = "Validator: " + error_message;
+            else
+                accepted = true;
         }
 
-        std::cout << "ACCEPTED\n";
-        accepted++;
+        const bool expected_accepted =
+            test.expected_result == ScenarioExpectation::Accepted;
+        const bool scenario_passed = accepted == expected_accepted;
+
+        if (accepted)
+            std::cout << "ACCEPTED";
+        else
+            std::cout << "REJECTED - " << result_detail;
+
+        if (scenario_passed)
+        {
+            std::cout << " - PASS\n";
+            passed++;
+        }
+        else
+        {
+            std::cout << " - FAIL (expected "
+                      << (expected_accepted ? "ACCEPTED" : "REJECTED")
+                      << ")\n";
+            failed++;
+        }
     }
 
     std::cout << "\n=== TEST SUMMARY ===\n";
     std::cout << "Total: " << test_cases.size() << '\n';
-    std::cout << "Accepted: " << accepted << '\n';
-    std::cout << "Rejected: " << rejected << '\n';
+    std::cout << "Passed: " << passed << '\n';
+    std::cout << "Failed: " << failed << '\n';
+
+    return failed == 0;
 }
